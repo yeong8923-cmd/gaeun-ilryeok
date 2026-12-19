@@ -14,6 +14,7 @@ import {
   buildChart, normalizeBirthInput, lunarLeapMonth, lunarMonthDays, ManseryeokError
 } from './js/manseryeok.js';
 import { analyzeFree } from './js/analysis.js';
+import { topicByKey, analyzeTopic, analyzeCompat } from './js/topics.js';
 import { buildLocalSummary } from './js/summary.js';
 import * as R from './js/render.js';
 import { drawShareCard, buildShareText, buildShareUrl } from './js/share-card.js';
@@ -42,13 +43,18 @@ const state = {
   payMethod: 'card',
   deepError: null,
   ref: null,
-  accessCode: null
+  accessCode: null,
+  topic: 'newyear',
+  topicResult: null,
+  partnerSummary: null
 };
 
 const ctx = {
   mode: MODE,
   adfitUnitIds: CFG.ADFIT_UNIT_IDS || {},
   coupangLinks: CFG.COUPANG_LINKS || {},
+  coupangSearchBase: CFG.COUPANG_SEARCH_BASE || '',
+  topicPrices: CFG.TOPIC_PRICES || {},
   siteUrl: CFG.SITE_URL
 };
 
@@ -171,6 +177,9 @@ function renderModeBlocks() {
     fl.appendChild(btn);
   }
 
+  const menu = $('#topicMenu');
+  if (menu) menu.innerHTML = R.topicMenuHTML(state.topic);
+
   /* 랜딩 광고 슬롯 */
   const adLanding = $('#adLanding');
   if (adLanding) adLanding.innerHTML = R.adSlotHTML('landing', '광고 영역 · 320×100', ctx);
@@ -192,6 +201,38 @@ function fillHeroSample() {
   } catch (e) { /* 예시 카드 갱신 실패는 무시 */ }
 }
 
+/* ---------- 통합 운세 주제 선택 ---------- */
+function selectTopic(key) {
+  const t = topicByKey(key);
+  state.topic = t.key;
+  state.topicResult = null;
+  state.partnerSummary = null;
+  const menu = $('#topicMenu');
+  if (menu) menu.innerHTML = R.topicMenuHTML(state.topic);
+  if ($('#formEyebrow')) $('#formEyebrow').textContent = t.emoji + ' ' + t.name + ' · 기본 무료';
+  if ($('#formTitle')) $('#formTitle').textContent = t.key === 'compat' ? '두 분의 사주 정보를 알려주세요' : '내 사주 정보를 알려주세요';
+  if ($('#formLead')) $('#formLead').textContent = t.key === 'compat'
+    ? '내 생년월일과 상대 생년월일을 넣으면 두 사람 흐름을 계산해요. 둘 다 서버에 저장하지 않아요.'
+    : t.desc + ' — 생년월일만 있으면 돼요. 태어난 시간을 알면 8글자, 모르면 6글자로 계산해요.';
+  const pf = $('#partnerFields');
+  if (pf) pf.style.display = t.key === 'compat' ? '' : 'none';
+  const go = $('#goResult');
+  if (go) go.textContent = t.key === 'newyear' ? '2027 개운력 계산하기' : t.name + ' 무료로 보기';
+  track('topic_select', { topic: t.key });
+  showScreen('form');
+}
+
+function readPartner() {
+  const y = Number($('#inPartnerYear').value), m = Number($('#inPartnerMonth').value), d = Number($('#inPartnerDay').value);
+  const hourVal = $('#inPartnerHour').value;
+  return {
+    cal: 'solar', y, m, d, leap: false,
+    hour: hourVal === '' ? null : Number(hourVal), minute: hourVal === '' ? null : 0,
+    longCorr: false, jasi: '23',
+    name: ($('#inPartnerName').value || '').trim().slice(0, 12)
+  };
+}
+
 /* ---------- 폼 초기화 ---------- */
 function populateForm() {
   const ySel = $('#inYear'), mSel = $('#inMonth'), dSel = $('#inDay'), hSel = $('#inHour'), minSel = $('#inMinute');
@@ -210,6 +251,13 @@ function populateForm() {
     const o = document.createElement('option'); o.value = String(mm); o.textContent = R.pad2(mm) + '분'; minSel.appendChild(o);
   }
   refreshDayOptions();
+  const py = $('#inPartnerYear'), pm = $('#inPartnerMonth'), pd = $('#inPartnerDay'), ph = $('#inPartnerHour');
+  if (py && pm && pd && ph) {
+    for (let y = MAX_YEAR; y >= MIN_YEAR; y--) { const o = document.createElement('option'); o.value = String(y); o.textContent = y + '년'; py.appendChild(o); }
+    for (let m = 1; m <= 12; m++) { const o = document.createElement('option'); o.value = String(m); o.textContent = m + '월'; pm.appendChild(o); }
+    for (let d = 1; d <= 31; d++) { const o = document.createElement('option'); o.value = String(d); o.textContent = d + '일'; pd.appendChild(o); }
+    for (let h = 0; h < 24; h++) { const o = document.createElement('option'); o.value = String(h); o.textContent = R.pad2(h) + '시'; ph.appendChild(o); }
+  }
 }
 
 function refreshDayOptions() {
@@ -328,6 +376,20 @@ function birthPayload(raw) {
 function renderResultAll() {
   const r = state.report || state.summary;
   if (!r) return;
+  if (state.topic !== 'newyear' && state.topicResult) {
+    const c = ctxNow();
+    $('#resultTop').innerHTML = state.topic === 'compat'
+      ? R.compatResultHTML(state.topicResult, state.summary, state.partnerSummary, c)
+      : R.topicResultHTML(state.topicResult, state.summary, c);
+    $('#resultFree').innerHTML = '<div class="card"><div class="kicker">내 사주 글자</div>' + R.sajuTableHTML(state.summary) + '</div>';
+    $('#resultLocked').innerHTML = '';
+    $('#resultDeep').innerHTML = R.topicCrossHTML(state.topic);
+    $('#resultShare').innerHTML = '';
+    $('#resultFootnote').innerHTML = R.footHTML(state.summary);
+    animateRing();
+    updateSticky();
+    return;
+  }
   const c = ctxNow();
   $('#resultTop').innerHTML = R.topHTML(r, c);
   $('#resultFree').innerHTML = R.freeHTML(r, c);
@@ -365,7 +427,7 @@ function updateSticky() {
   const label = $('#stickyL');
   if (!bar || !actions || !label) return;
 
-  if (!onResult) { bar.classList.remove('show'); return; }
+  if (!onResult || state.topic !== 'newyear') { bar.classList.remove('show'); return; }
 
   const setIfChanged = (el, key, html) => {
     if (el.dataset.k === key) return;
@@ -414,6 +476,26 @@ async function submitForm() {
     return;
   }
 
+  if (state.topic === 'compat') {
+    const partner = readPartner();
+    if (!partner.y || !partner.m || !partner.d) { err.textContent = '상대 생년월일을 모두 선택해 주세요.'; return; }
+    try {
+      const pChart = buildChart(partner);
+      const pFree = analyzeFree(pChart, partner.name);
+      state.partnerSummary = buildLocalSummary(pChart, pFree, partner.name);
+      state.topicResult = analyzeCompat(chart, free, pChart, pFree);
+    } catch (e) {
+      err.textContent = e instanceof ManseryeokError ? e.message : '상대 생년월일을 확인해 주세요.';
+      return;
+    }
+  } else if (state.topic !== 'newyear') {
+    state.topicResult = analyzeTopic(chart, free, state.topic);
+    state.partnerSummary = null;
+  } else {
+    state.topicResult = null;
+    state.partnerSummary = null;
+  }
+
   state.rawInput = raw;
   state.chart = chart;
   state.free = free;
@@ -426,10 +508,10 @@ async function submitForm() {
 
   showScreen('loading');
   startLoadingSteps();
-  track('result_request', { cal: raw.cal, long_corr: !!raw.longCorr, jasi: raw.jasi });
+  track('result_request', { cal: raw.cal, long_corr: !!raw.longCorr, jasi: raw.jasi, topic: state.topic });
 
   let serverModeSeen = null;
-  if (!PAY_MODE_ACTIVE) {
+  if (!PAY_MODE_ACTIVE && state.topic === 'newyear') {
     const data = await fetchDeepReport(raw, raw.name);
     if (data.ok && data.report) {
       state.report = data.report;
@@ -754,8 +836,8 @@ function bind() {
     ev.preventDefault();
     if (state.report || state.summary) showScreen('result'); else showScreen('landing');
   });
-  $('#heroStart').addEventListener('click', () => showScreen('form'));
-  $('#heroStart2').addEventListener('click', () => showScreen('form'));
+  $('#heroStart').addEventListener('click', () => selectTopic('newyear'));
+  $('#heroStart2').addEventListener('click', () => selectTopic('newyear'));
   $('#backLanding').addEventListener('click', () => showScreen('landing'));
   $('#calSolar').addEventListener('click', () => setCalendar('solar'));
   $('#calLunar').addEventListener('click', () => setCalendar('lunar'));
@@ -783,6 +865,8 @@ function bind() {
   $('#btnCopyShare').addEventListener('click', function () { copyText(shareTextNow()); track('share_copy', {}); });
 
   document.addEventListener('click', function (ev) {
+    const topicBtn = ev.target.closest('[data-topic]:not([data-action])');
+    if (topicBtn) { selectTopic(topicBtn.dataset.topic); return; }
     const t = ev.target.closest('[data-action],[data-close],[data-open]');
     if (!t) return;
     if (t.dataset.close) { closeModal(t.dataset.close); ev.preventDefault(); return; }
@@ -802,6 +886,16 @@ function bind() {
     else if (a === 'openCode') { openCodeModal(); }
     else if (a === 'codego') { submitCode(); }
     else if (a === 'resume') { resumeFromEntitlement(); }
+    else if (a === 'interest') {
+      const topic = t.dataset.topic || state.topic;
+      track('detail_interest', { topic: topic, price: R.topicPrice(topic, ctxNow()) });
+      const saved = readJsonStore('local', 'gaeun:interest') || {};
+      saved[topic] = (saved[topic] || 0) + 1;
+      storeJson('local', 'gaeun:interest', saved);
+      t.disabled = true;
+      t.textContent = '알려드릴게요 ✓ 관심 등록 완료';
+      toast('상세 리포트가 열리면 알려드릴게요');
+    }
   });
 
   document.addEventListener('change', function (ev) {

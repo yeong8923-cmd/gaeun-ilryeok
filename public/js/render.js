@@ -7,6 +7,7 @@ import {
 } from './constants.js';
 import { tenGod } from './manseryeok.js';
 import { TG_DESC } from './content.js';
+import { TOPICS, topicByKey } from './topics.js';
 
 export function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -182,7 +183,7 @@ export function itemLink(it, typeKey, idx, ctx) {
   if (url && String(url).trim()) {
     isAffiliate = true;
   } else {
-    url = 'https://www.coupang.com/np/search?q=' + encodeURIComponent(it.q || it.nm);
+    url = ((ctx && ctx.coupangSearchBase) || 'https://www.coupang.com/np/search?q=') + encodeURIComponent(it.q || it.nm);
   }
   return { url, isAffiliate };
 }
@@ -251,4 +252,68 @@ export function planSectionHTML(mode) {
     '<li>2027 개운 아이템 추천 (부족 오행 맞춤)</li>' +
     '<li>내 개운 카드 저장·공유 (1080×1350 PNG)</li></ul></div>' +
     '<p class="sub" style="margin-top:9px">서비스 운영은 광고와 제휴 링크 수수료로 이어 갑니다. 운세 결과는 항상 무료로 열어 두겠습니다.</p>';
+}
+
+/* ---------- 통합 운세 메뉴 · 주제 결과 ---------- */
+export function topicMenuHTML(activeKey) {
+  return '<div class="topic-menu" role="navigation" aria-label="운세 메뉴">' +
+    TOPICS.map(t =>
+      '<button type="button" class="topic-card' + (t.key === activeKey ? ' on' : '') + '" data-topic="' + t.key + '">' +
+      '<span class="t-emo">' + t.emoji + '</span><b>' + esc(t.name) + '</b><span>' + esc(t.desc) + '</span>' +
+      '<small>기본 무료 · 상세 ₩' + t.price.toLocaleString('ko-KR') + ' 예정</small></button>'
+    ).join('') + '</div>';
+}
+
+export function topicPrice(topicKey, ctx) {
+  const prices = (ctx && ctx.topicPrices) || {};
+  const p = Number(prices[topicKey]);
+  return p > 0 ? p : topicByKey(topicKey).price;
+}
+
+/* 상세 해설 잠금 자리: 실제 결제 없이 관심 클릭만 측정 */
+export function topicLockedHTML(topicKey, ctx) {
+  const t = topicByKey(topicKey);
+  const price = topicPrice(topicKey, ctx);
+  return '<div class="card gold topic-locked">' +
+    '<div class="kicker">' + esc(t.name) + ' 상세 리포트 <span class="lock-badge">🔒 준비 중</span></div>' +
+    '<ul class="unlock-list">' + t.detail.map(d => '<li>' + esc(d) + '</li>').join('') + '</ul>' +
+    '<div class="price-line"><span class="now">₩' + price.toLocaleString('ko-KR') + '</span><span class="off">열리면 이 가격으로 시작할 예정</span></div>' +
+    '<button class="btn" data-action="interest" data-topic="' + t.key + '">상세 리포트 열리면 알려드릴까요?</button>' +
+    '<div class="btn-note">지금은 결제하지 않아요. 눌러 주시면 어떤 주제를 먼저 열지 정하는 데만 써요.</div></div>';
+}
+
+export function topicResultHTML(res, r, ctx) {
+  const t = res.topic;
+  return '<div class="card gold" style="margin-top:6px">' +
+    '<div class="kicker">' + t.emoji + ' ' + esc(t.name) + ' · 기본 결과 (무료)</div>' +
+    '<h2>' + (r.name ? esc(r.name) + '님의 ' : '당신의 ') + esc(t.name) + '</h2>' +
+    '<div class="who">' + esc(birthSummary(r)) + '</div>' +
+    '<div class="scorebox">' + ringSVG(res.score) +
+    '<div class="score-words"><span class="grade">' + esc(res.grade.label) + ' · ' + esc(res.grade.text) + '</span>' +
+    '<div class="line">' + esc(res.line) + '</div>' +
+    (res.catLine ? '<div class="sub">' + esc(res.catLine) + '</div>' : '') + '</div></div>' +
+    (res.points && res.points.length
+      ? '<div class="hr"></div>' + res.points.map(p => '<p style="font-size:13px; margin:6px 0">· ' + esc(p) + '</p>').join('')
+      : '') +
+    '<p style="font-size:11.5px; margin-top:10px">운세는 재미와 참고를 위한 콘텐츠이며 미래를 보장하지 않습니다.</p></div>' +
+    topicLockedHTML(t.key, ctx);
+}
+
+export function compatResultHTML(res, rA, rB, ctx) {
+  const nameA = rA.name || '나';
+  const nameB = rB.name || '상대';
+  return '<div class="card gold" style="margin-top:6px">' +
+    '<div class="kicker">🧲 궁합 · 기본 결과 (무료)</div>' +
+    '<h2>' + esc(nameA) + '님과 ' + esc(nameB) + '님의 궁합</h2>' +
+    '<div class="who">' + esc(birthSummary(rA)) + ' × ' + esc(birthSummary(rB)) + '</div>' +
+    '<div class="scorebox">' + ringSVG(res.score) +
+    '<div class="score-words"><span class="grade">' + esc(res.grade.label) + ' · ' + esc(res.grade.text) + '</span>' +
+    '<div class="line">' + esc(res.line) + '</div></div></div>' +
+    '<div class="hr"></div>' + res.points.map(p => '<p style="font-size:13px; margin:6px 0">· ' + esc(p) + '</p>').join('') +
+    '<p style="font-size:11.5px; margin-top:10px">두 분의 생년월일은 계산에만 쓰고 서버에 저장하지 않아요. 운세는 재미와 참고를 위한 콘텐츠입니다.</p></div>' +
+    topicLockedHTML('compat', ctx);
+}
+
+export function topicCrossHTML(activeKey) {
+  return '<div class="sec"><h3 class="sec-title">다른 운세도 보기</h3>' + topicMenuHTML(activeKey) + '</div>';
 }

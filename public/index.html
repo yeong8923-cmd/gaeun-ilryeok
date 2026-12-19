@@ -77,6 +77,12 @@
         <span class="chip">🎴 <b>공유 카드</b> 제공</span>
       </div>
 
+      <div class="sec" style="margin-top:26px">
+        <h3 class="sec-title">어떤 운세가 궁금하세요?</h3>
+        <p class="sub">신년운세부터 연애·재물·직업·궁합까지, 기본 결과는 무료로 볼 수 있어요.</p>
+        <div id="topicMenu"></div>
+      </div>
+
       <div class="hero-card" aria-label="결과 카드 예시">
         <div class="hc-top"><span>2027 丁未 신년운세</span><span class="hc-name" id="hcName">예시 · 1995.03.14</span></div>
         <div class="hc-type" id="hcType">가뭄에 단비형</div>
@@ -141,9 +147,9 @@
 
   <!-- ================= FORM ================= -->
   <section id="screen-form" class="screen">
-    <div class="eyebrow" style="margin-top:8px">STEP 1 / 2 · 무료</div>
-    <h2 style="font-size:25px">내 사주 정보를 알려주세요</h2>
-    <p class="lead">생년월일만 있으면 돼요. 태어난 시간을 알면 8글자, 모르면 6글자로 계산해요.</p>
+    <div class="eyebrow" style="margin-top:8px" id="formEyebrow">STEP 1 / 2 · 무료</div>
+    <h2 style="font-size:25px" id="formTitle">내 사주 정보를 알려주세요</h2>
+    <p class="lead" id="formLead">생년월일만 있으면 돼요. 태어난 시간을 알면 8글자, 모르면 6글자로 계산해요.</p>
 
     <div class="card form-card">
       <div class="field">
@@ -184,6 +190,27 @@
           </select>
         </div>
         <div class="hint">자시(23~01시) 기준은 아래 ‘고급 옵션’에서 선택할 수 있어요.</div>
+      </div>
+
+      <div id="partnerFields" style="display:none">
+        <div class="hr"></div>
+        <div class="field">
+          <label for="inPartnerName">상대 이름 (선택)</label>
+          <input class="input" id="inPartnerName" type="text" maxlength="12" placeholder="결과에 표시할 이름" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="inPartnerYear">상대 생년월일 (양력)</label>
+          <div class="date-row">
+            <select class="input" id="inPartnerYear" aria-label="상대 출생 연도"><option value="">연도</option></select>
+            <select class="input" id="inPartnerMonth" aria-label="상대 출생 월"><option value="">월</option></select>
+            <select class="input" id="inPartnerDay" aria-label="상대 출생 일"><option value="">일</option></select>
+          </div>
+          <div class="hint">상대 생년월일도 계산에만 쓰고 서버에 저장하지 않아요.</div>
+        </div>
+        <div class="field">
+          <label for="inPartnerHour">상대 태어난 시간 (선택)</label>
+          <select class="input" id="inPartnerHour"><option value="">모름 · 6글자로 계산</option></select>
+        </div>
       </div>
 
       <details class="adv">

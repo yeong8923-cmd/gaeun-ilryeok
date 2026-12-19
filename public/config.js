@@ -28,15 +28,28 @@ window.GAEUN_CONFIG = {
     resultBottom: ''
   },
 
-  /* 쿠팡 파트너스 상품 링크 (부족 오행 유형별 4개씩, 아이템 순서대로)
+  /* 쿠팡 링크 — 여기서 한 곳에서 관리합니다.
+     COUPANG_LINKS에 실제 파트너스 링크(부족 오행 유형별 4개씩, 아이템 순서대로)를
+     넣으면 그 링크로, 비우면 아래 검색 주소로 자동 연결됩니다.
      예: wood: ['https://link.coupang.com/a/xxxx', ...]
-     비우면 쿠팡 검색 링크로 자동 연결됩니다. */
+     ※ 파트너스 링크를 넣을 때는 결과 화면의 수수료 고지 문구를 유지하세요. */
   COUPANG_LINKS: {
     wood: [],
     fire: [],
     earth: [],
     metal: [],
     water: []
+  },
+  COUPANG_SEARCH_BASE: 'https://www.coupang.com/np/search?q=',
+
+  /* 통합 운세 주제별 상세 리포트 예정 가격 (원)
+     지금은 결제 없이 관심 클릭만 측정합니다. 가격을 바꾸려면 여기만 수정하세요. */
+  TOPIC_PRICES: {
+    newyear: 1900,
+    love: 990,
+    wealth: 990,
+    career: 990,
+    compat: 1900
   },
 
   /* 토스페이먼츠 클라이언트 키 (paid_toss 모드에서 사용)
