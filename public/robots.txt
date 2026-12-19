@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://gaeun-ilryeok.kr/sitemap.xml
+Sitemap: https://gaeun-ilryeok.pages.dev/sitemap.xml

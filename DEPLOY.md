@@ -67,7 +67,7 @@ work/gaeun-ilryeok/
 - **Node.js 18+** (테스트·로컬 서버용, 로컬 PC)
 - **Cloudflare 계정** (Pages 무료 플랜)
 - (유료 전환 시에만) **토스페이먼츠 가맹점** + 사업자등록
-- 도메인 (예: `gaeun-ilryeok.kr`) — Cloudflare에 연결 권장
+- 도메인 (기본: `gaeun-ilryeok.pages.dev`, 사용자 도메인은 Cloudflare에 연결 권장)
 
 ---
 
@@ -130,7 +130,7 @@ npx wrangler pages deploy public --project-name gaeun-ilryeok
 ### 배포 후 확인 (curl)
 
 ```bash
-DOMAIN=https://gaeun-ilryeok.kr
+DOMAIN=https://gaeun-ilryeok.pages.dev
 
 curl -sI $DOMAIN/ | head -5                                   # 200 OK
 
@@ -163,7 +163,7 @@ curl -s -X POST $DOMAIN/api/report -H 'Content-Type: application/json' \
 ```js
 window.GAEUN_CONFIG = {
   LAUNCH_MODE: 'free_viral',          // 'free_viral' | 'paid_toss'
-  SITE_URL: 'https://gaeun-ilryeok.kr', // 공유 링크·카드 하단 호스트
+  SITE_URL: 'https://gaeun-ilryeok.pages.dev', // 공유 링크·카드 하단 호스트
   GA4_ID: 'G-XXXXXXXXXX',             // 비우면 GA4 미전송
   ADFIT_UNIT_IDS: { landing: 'DAN-…', resultMid: 'DAN-…', resultBottom: 'DAN-…' }, // 비우면 AD 플레이스홀더
   COUPANG_LINKS: { wood: [4개 URL], fire: […], earth: […], metal: […], water: […] }, // 비우면 쿠팡 검색 링크로 연결
@@ -175,10 +175,10 @@ window.GAEUN_CONFIG = {
 
 ### 사이트 도메인이 다르면 일괄 치환
 
-`canonical`·OG·JSON-LD·sitemap·robots에는 `https://gaeun-ilryeok.kr`가 정적으로 박혀 있습니다.
+`canonical`·OG·JSON-LD·sitemap·robots에는 `https://gaeun-ilryeok.pages.dev`가 정적으로 박혀 있습니다.
 
 ```bash
-grep -rl 'gaeun-ilryeok\.kr' public | xargs sed -i.bak 's#https://gaeun-ilryeok\.kr#https://내도메인#g' && rm -f public/*.bak
+grep -rl 'gaeun-ilryeok\.pages\.dev' public | xargs sed -i.bak 's#https://gaeun-ilryeok\.pages\.dev#https://내도메인#g' && rm -f public/*.bak
 ```
 
 ### 광고·제휴 설정 체크

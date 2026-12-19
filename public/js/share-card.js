@@ -6,11 +6,11 @@ import {
 } from './constants.js';
 
 export function buildShareUrl(siteUrl, typeKey) {
-  const base = String(siteUrl || 'https://gaeun-ilryeok.kr').replace(/\/+$/, '');
+  const base = String(siteUrl || 'https://gaeun-ilryeok.pages.dev').replace(/\/+$/, '');
   return base + '/' + (typeKey ? '?ref=' + encodeURIComponent(typeKey) : '');
 }
 export function shareHost(siteUrl) {
-  try { return new URL(siteUrl).host; } catch (e) { return 'gaeun-ilryeok.kr'; }
+  try { return new URL(siteUrl).host; } catch (e) { return 'gaeun-ilryeok.pages.dev'; }
 }
 export function buildShareText(r, url) {
   return '2027 정미년, 내 개운력은 ' + r.score + '점 — ‘' + r.type.name + '’\n' +

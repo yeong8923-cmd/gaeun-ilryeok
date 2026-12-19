@@ -19,7 +19,7 @@ import * as R from './js/render.js';
 import { drawShareCard, buildShareText, buildShareUrl } from './js/share-card.js';
 
 const CFG = Object.assign({
-  LAUNCH_MODE: 'free_viral', SITE_URL: 'https://gaeun-ilryeok.kr', GA4_ID: '',
+  LAUNCH_MODE: 'free_viral', SITE_URL: 'https://gaeun-ilryeok.pages.dev', GA4_ID: '',
   ADFIT_UNIT_IDS: {}, COUPANG_LINKS: {}, TOSS_CLIENT_KEY: 'demo',
   BIZ_INFO: {}
 }, window.GAEUN_CONFIG || {});

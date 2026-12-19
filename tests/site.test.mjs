@@ -32,11 +32,11 @@ test('모든 HTML 페이지: SEO 메타 · canonical · OG · JSON-LD · h1 하�
     const label = page;
     assert.match(html, /<title>[^<]{10,}<\/title>/, `${label} title`);
     assert.match(html, /<meta name="description" content="[^"]{40,}">/, `${label} description`);
-    assert.match(html, /<link rel="canonical" href="https:\/\/gaeun-ilryeok\.kr\/[^"]*">/, `${label} canonical`);
+    assert.match(html, /<link rel="canonical" href="https:\/\/gaeun-ilryeok\.pages\.dev\/[^"]*">/, `${label} canonical`);
     assert.match(html, /<meta property="og:title" content="[^"]+">/, `${label} og:title`);
     assert.match(html, /<meta property="og:description" content="[^"]+">/, `${label} og:description`);
-    assert.match(html, /<meta property="og:image" content="https:\/\/gaeun-ilryeok\.kr\/og-image\.png">/, `${label} og:image`);
-    assert.match(html, /<meta property="og:url" content="https:\/\/gaeun-ilryeok\.kr\/[^"]*">/, `${label} og:url`);
+    assert.match(html, /<meta property="og:image" content="https:\/\/gaeun-ilryeok\.pages\.dev\/og-image\.png">/, `${label} og:image`);
+    assert.match(html, /<meta property="og:url" content="https:\/\/gaeun-ilryeok\.pages\.dev\/[^"]*">/, `${label} og:url`);
     assert.match(html, /<link rel="stylesheet" href="\/styles\.css">/, `${label} styles`);
     assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, `${label} h1 정확히 1개`);
     // JSON-LD 파싱
@@ -98,10 +98,10 @@ test('SEO 페이지 콘텐츠 핵심 사실 확인', () => {
 test('sitemap.xml · robots.txt', () => {
   const sm = read(path.join(PUB, 'sitemap.xml'));
   for (const u of ['/', '/2027-jeongmi-year.html', '/samjae-2027.html', '/zodiac-fortune-2027.html']) {
-    assert.ok(sm.includes('<loc>https://gaeun-ilryeok.kr' + u + '</loc>'), `sitemap ${u}`);
+    assert.ok(sm.includes('<loc>https://gaeun-ilryeok.pages.dev' + u + '</loc>'), `sitemap ${u}`);
   }
   const rb = read(path.join(PUB, 'robots.txt'));
-  assert.ok(rb.includes('Sitemap: https://gaeun-ilryeok.kr/sitemap.xml'));
+  assert.ok(rb.includes('Sitemap: https://gaeun-ilryeok.pages.dev/sitemap.xml'));
   assert.ok(rb.includes('Disallow: /api/'));
   assert.ok(fs.existsSync(path.join(PUB, 'og-image.png')));
 });

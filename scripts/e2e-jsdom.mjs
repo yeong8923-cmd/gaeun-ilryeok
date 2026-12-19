@@ -45,7 +45,7 @@ async function boot(baseUrl, mode, overrides = {}, store = { local: {}, session:
   const w = dom.window;
   // config.js 실행 후 모드 덮어쓰기
   w.eval(fs.readFileSync(path.join(ROOT, 'public/config.js'), 'utf8'));
-  Object.assign(w.GAEUN_CONFIG, { LAUNCH_MODE: mode, GA4_ID: '', SITE_URL: 'https://gaeun-ilryeok.kr', COUPANG_LINKS: { wood: [], fire: [], earth: [], metal: [], water: [] } }, overrides);
+  Object.assign(w.GAEUN_CONFIG, { LAUNCH_MODE: mode, GA4_ID: '', SITE_URL: 'https://gaeun-ilryeok.pages.dev', COUPANG_LINKS: { wood: [], fire: [], earth: [], metal: [], water: [] } }, overrides);
   // 저장소 심기
   for (const [k, v] of Object.entries(store.local)) w.localStorage.setItem(k, v);
   for (const [k, v] of Object.entries(store.session)) w.sessionStorage.setItem(k, v);

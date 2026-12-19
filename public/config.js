@@ -13,7 +13,7 @@ window.GAEUN_CONFIG = {
   LAUNCH_MODE: 'free_viral',
 
   /* 사이트 주소 (끝에 / 없이). canonical·공유 링크·카드 하단에 사용 */
-  SITE_URL: 'https://gaeun-ilryeok.kr',
+  SITE_URL: 'https://gaeun-ilryeok.pages.dev',
 
   /* Google Analytics 4 측정 ID (예: 'G-AB12CD34EF'). 비우면 전송하지 않음 */
   GA4_ID: '',

@@ -60,7 +60,7 @@ def main():
     # CTA 밴드
     d.rounded_rectangle([64, 500, 560, 566], radius=20, fill=(234, 185, 89))
     d.text((312, 533), "무료로 내 2027 개운력 보기 →", font=font(SANS, 24), fill="#231704", anchor="mm")
-    d.text((W - 64, 580), "gaeun-ilryeok.kr", font=font(SANS, 20), fill="#a8adc6", anchor="rm")
+    d.text((W - 64, 580), "gaeun-ilryeok.pages.dev", font=font(SANS, 20), fill="#a8adc6", anchor="rm")
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     img.save(OUT, "PNG", optimize=True)

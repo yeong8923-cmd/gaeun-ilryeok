@@ -126,12 +126,12 @@ test('랜딩 모드 블록: free_viral은 전면 무료 안내, paid_toss는 가
 
 test('공유 문구·링크', () => {
   const report = buildDeepReport(BIRTH);
-  const url = buildShareUrl('https://gaeun-ilryeok.kr/', 'water');
-  assert.equal(url, 'https://gaeun-ilryeok.kr/?ref=water');
+  const url = buildShareUrl('https://gaeun-ilryeok.pages.dev/', 'water');
+  assert.equal(url, 'https://gaeun-ilryeok.pages.dev/?ref=water');
   const text = buildShareText(report, url);
   assert.ok(text.includes('2027 정미년, 내 개운력은 ' + report.score + '점'));
   assert.ok(text.includes(report.type.name));
   assert.ok(text.includes(url));
-  assert.equal(shareHost('https://gaeun-ilryeok.kr/path'), 'gaeun-ilryeok.kr');
-  assert.equal(shareHost('not a url'), 'gaeun-ilryeok.kr');
+  assert.equal(shareHost('https://gaeun-ilryeok.pages.dev/path'), 'gaeun-ilryeok.pages.dev');
+  assert.equal(shareHost('not a url'), 'gaeun-ilryeok.pages.dev');
 });

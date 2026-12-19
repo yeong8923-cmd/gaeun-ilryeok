@@ -19,7 +19,7 @@ test('브라우저 무료 요약(buildLocalSummary): 잠금 화면 렌더에 und
     const ctx = { mode: 'paid_toss', adfitUnitIds: {}, coupangLinks: {} };
     const html = [R.topHTML(summary, ctx), R.freeHTML(summary, ctx), R.lockedHTML(summary), R.shareSectionHTML(summary, ctx), R.footHTML(summary)].join('\n');
     assert.equal(/undefined|NaN|\[object /.test(html), false, `${v.y}-${v.m}-${v.d}`);
-    const text = buildShareText(summary, buildShareUrl('https://gaeun-ilryeok.kr', summary.typeKey));
+    const text = buildShareText(summary, buildShareUrl('https://gaeun-ilryeok.pages.dev', summary.typeKey));
     assert.equal(/undefined|NaN/.test(text), false);
     // 서버 리포트와 무료 필드 일치 확인용 핵심 필드
     assert.ok(summary.zodiac && typeof summary.zodiac.bestName === 'string');
