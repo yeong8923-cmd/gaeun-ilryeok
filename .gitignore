@@ -1,0 +1,14 @@
+# dependencies
+node_modules/
+
+# Cloudflare Wrangler / Pages local state
+.wrangler/
+
+# OS files
+.DS_Store
+
+# environment / secrets
+.env*
+
+# logs
+*.log

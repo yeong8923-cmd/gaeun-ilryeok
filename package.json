@@ -1,0 +1,11 @@
+{
+  "name": "gaeun-ilryeok",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "개운일력(開運日曆) — 2027 정미년 신년운세 · Cloudflare Pages 배포 패키지",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "dev": "node scripts/dev-server.mjs"
+  }
+}
